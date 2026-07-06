@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern, hızlı ve şık tasarımlı, anlık hava durumu bilgilerini gösteren web uygulaması.">
+    <title>Hava Durumu - Anlık Hava Durumu Uygulaması</title>
+    <!-- Google Fonts - Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="weather-clear-day">
+    <div class="app-container">
+        <!-- Settings Trigger Button -->
+        <button id="settings-toggle" class="btn-icon" aria-label="Ayarlar" title="API Ayarları">
+            <i data-lucide="settings"></i>
+        </button>
+
+        <!-- Main Card Container -->
+        <main class="glass-card">
+            <!-- App Header -->
+            <header class="app-header">
+                <div class="logo">
+                    <i data-lucide="cloud-sun" class="logo-icon"></i>
+                    <h1>Hava Durumu</h1>
+                </div>
+            </header>
+
+            <!-- Settings Panel -->
+            <section id="settings-panel" class="settings-panel hidden">
+                <h3>OpenWeatherMap API Ayarı</h3>
+                <p class="settings-desc">
+                    Gerçek zamanlı verileri çekmek için bir API anahtarı ekleyebilirsiniz. Boş bırakırsanız uygulama tanıtım (örnek veri) modunda çalışacaktır.
+                </p>
+                <div class="input-group">
+                    <input type="password" id="api-key-input" placeholder="API Anahtarınızı yapıştırın...">
+                    <button id="save-api-key" class="btn-primary">Kaydet</button>
+                </div>
+                <div class="settings-actions">
+                    <button id="clear-api-key" class="btn-danger-text">Anahtarı Sil</button>
+                    <button id="close-settings" class="btn-secondary-text">Kapat</button>
+                </div>
+                <p id="api-status-msg" class="status-message"></p>
+            </section>
+
+            <!-- Search Area -->
+            <section class="search-section">
+                <form id="search-form" class="search-form">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="city-input" placeholder="Şehir adı girin... (Örn: İstanbul)" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn-search">Ara</button>
+                </form>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div id="loader" class="loader-container hidden">
+                <div class="spinner"></div>
+                <p>Veriler yükleniyor...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="error-card" class="error-card hidden">
+                <i data-lucide="alert-circle" class="error-icon"></i>
+                <p id="error-message">Şehir bulunamadı. Lütfen adı doğru yazdığınızdan emin olun.</p>
+            </div>
+
+            <!-- Weather Details Container -->
+            <article id="weather-card" class="weather-card hidden">
+                <!-- Main Info (City, Temp, Condition) -->
+                <div class="weather-main">
+                    <div class="city-details">
+                        <h2 id="city-name">İstanbul, TR</h2>
+                        <p id="current-date">Pazar, 5 Temmuz</p>
+                    </div>
+                    <div class="weather-temp-container">
+                        <div class="weather-visual">
+                            <div id="weather-icon-wrapper" class="weather-icon-wrapper">
+                                <!-- Dynamic weather icon will be inserted here -->
+                                <i data-lucide="sun" class="weather-icon animate-float"></i>
+                            </div>
+                        </div>
+                        <div class="temp-wrapper">
+                            <span id="temperature">24</span><span class="temp-unit">°C</span>
+                        </div>
+                    </div>
+                    <p id="weather-description" class="weather-desc">Açık Gökyüzü</p>
+                </div>
+
+                <!-- Secondary Weather Grid (4 Cards) -->
+                <div class="weather-details-grid">
+                    <div class="detail-card">
+                        <div class="detail-icon-wrapper color-feel">
+                            <i data-lucide="thermometer"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Hissedilen</span>
+                            <span id="feels-like" class="detail-value">25°C</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon-wrapper color-humidity">
+                            <i data-lucide="droplet"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Nem Oranı</span>
+                            <span id="humidity" class="detail-value">62%</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon-wrapper color-wind">
+                            <i data-lucide="wind"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Rüzgar Hızı</span>
+                            <span id="wind-speed" class="detail-value">12 km/s</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon-wrapper color-pressure">
+                            <i data-lucide="gauge"></i>
+                        </div>
+                        <div class="detail-info">
+                            <span class="detail-label">Basınç</span>
+                            <span id="pressure" class="detail-value">1013 hPa</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Mode Banner (Mock/Demo alert) -->
+            <div id="mode-banner" class="mode-banner">
+                <i data-lucide="info" class="banner-icon"></i>
+                <span>Tanıtım modunda çalışıyor. Gerçek zamanlı hava durumu için sağ üstteki ayarlar simgesinden API anahtarı ekleyebilirsiniz.</span>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-credit">
+            <p>Antigravity ile tasarlanmıştır &copy; 2026</p>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
